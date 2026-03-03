@@ -74,7 +74,7 @@ print(result.best_candidate["system_prompt"])
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:31`:
+Defined in `src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:31`:
 
 ```python
 class AnyMathsAdapter(GEPAAdapter[AnyMathsDataInst, AnyMathsTrajectory, AnyMathsRolloutOutput]):
@@ -113,7 +113,7 @@ class AnyMathsAdapter(GEPAAdapter[AnyMathsDataInst, AnyMathsTrajectory, AnyMaths
 
 ### AnyMathsDataInst
 
-Input data structure (`/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:9`):
+Input data structure (`src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:9`):
 
 ```python
 class AnyMathsDataInst(TypedDict):
@@ -124,7 +124,7 @@ class AnyMathsDataInst(TypedDict):
 
 ### AnyMathsStructuredOutput
 
-Enforced output schema (`/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:24`):
+Enforced output schema (`src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:24`):
 
 ```python
 class AnyMathsStructuredOutput(BaseModel):
@@ -134,7 +134,7 @@ class AnyMathsStructuredOutput(BaseModel):
 
 ### AnyMathsTrajectory
 
-Execution trace (`/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:15`):
+Execution trace (`src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:15`):
 
 ```python
 class AnyMathsTrajectory(TypedDict):
@@ -173,7 +173,7 @@ def evaluate(
 ) -> EvaluationBatch[AnyMathsTrajectory, AnyMathsRolloutOutput]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:60`
+**Implementation**: `src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:60`
 
 #### Behavior
 
@@ -199,7 +199,7 @@ def make_reflective_dataset(
 ) -> dict[str, list[dict[str, Any]]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:130`
+**Implementation**: `src/gepa/adapters/anymaths_adapter/anymaths_adapter.py:130`
 
 #### Returns
 

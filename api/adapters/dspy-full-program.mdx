@@ -70,7 +70,7 @@ print(result.best_candidate['program'])
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:13`:
+Defined in `src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:13`:
 
 ```python
 class DspyAdapter(GEPAAdapter[Example, TraceData, Prediction]):
@@ -182,7 +182,7 @@ def evaluate(
 ) -> EvaluationBatch[TraceData, Prediction]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:82`
+**Implementation**: `src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:82`
 
 #### Behavior
 
@@ -200,7 +200,7 @@ Compiles program code into executable DSPy module.
 def build_program(self, candidate: dict[str, str]) -> tuple[dspy.Module, None] | tuple[None, str]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:35`
+**Implementation**: `src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:35`
 
 #### Returns
 
@@ -228,7 +228,7 @@ def make_reflective_dataset(
 ) -> dict[str, list[dict[str, Any]]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:130`
+**Implementation**: `src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:130`
 
 #### Behavior
 
@@ -253,7 +253,7 @@ def propose_new_texts(
 ) -> dict[str, str]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:250`
+**Implementation**: `src/gepa/adapters/dspy_full_program_adapter/full_program_adapter.py:250`
 
 #### Behavior
 

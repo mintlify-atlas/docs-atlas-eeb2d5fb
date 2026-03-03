@@ -52,7 +52,7 @@ print('Optimized prompt:', result.best_candidate['system_prompt'])
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:87`:
+Defined in `src/gepa/adapters/default_adapter/default_adapter.py:87`:
 
 ```python
 class DefaultAdapter(GEPAAdapter[DefaultDataInst, DefaultTrajectory, DefaultRolloutOutput]):
@@ -98,7 +98,7 @@ class DefaultAdapter(GEPAAdapter[DefaultDataInst, DefaultTrajectory, DefaultRoll
 
 ### DefaultDataInst
 
-Input data structure (`/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:11`):
+Input data structure (`src/gepa/adapters/default_adapter/default_adapter.py:11`):
 
 ```python
 class DefaultDataInst(TypedDict):
@@ -109,7 +109,7 @@ class DefaultDataInst(TypedDict):
 
 ### DefaultTrajectory
 
-Execution trace (`/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:23`):
+Execution trace (`src/gepa/adapters/default_adapter/default_adapter.py:23`):
 
 ```python
 class DefaultTrajectory(TypedDict):
@@ -120,7 +120,7 @@ class DefaultTrajectory(TypedDict):
 
 ### DefaultRolloutOutput
 
-Final output (`/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:29`):
+Final output (`src/gepa/adapters/default_adapter/default_adapter.py:29`):
 
 ```python
 class DefaultRolloutOutput(TypedDict):
@@ -142,7 +142,7 @@ def evaluate(
 ) -> EvaluationBatch[DefaultTrajectory, DefaultRolloutOutput]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:104`
+**Implementation**: `src/gepa/adapters/default_adapter/default_adapter.py:104`
 
 #### Parameters
 
@@ -171,7 +171,7 @@ def make_reflective_dataset(
 ) -> Mapping[str, Sequence[Mapping[str, Any]]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:179`
+**Implementation**: `src/gepa/adapters/default_adapter/default_adapter.py:179`
 
 #### Returns
 
@@ -194,7 +194,7 @@ Dictionary mapping component names to reflective examples:
 
 ### Default: ContainsAnswerEvaluator
 
-Checks if expected answer is in the response (`/home/daytona/workspace/source/src/gepa/adapters/default_adapter/default_adapter.py:63`):
+Checks if expected answer is in the response (`src/gepa/adapters/default_adapter/default_adapter.py:63`):
 
 ```python
 class ContainsAnswerEvaluator:

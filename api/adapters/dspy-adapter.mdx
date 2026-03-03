@@ -67,7 +67,7 @@ result = gepa.optimize(
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:89`:
+Defined in `src/gepa/adapters/dspy_adapter/dspy_adapter.py:89`:
 
 ```python
 class DspyAdapter(GEPAAdapter[Example, TraceData, Prediction]):
@@ -160,7 +160,7 @@ class DspyAdapter(GEPAAdapter[Example, TraceData, Prediction]):
 
 ### ReflectiveExample
 
-Structure of examples in reflective dataset (`/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:41`):
+Structure of examples in reflective dataset (`src/gepa/adapters/dspy_adapter/dspy_adapter.py:41`):
 
 ```python
 class ReflectiveExample(TypedDict):
@@ -171,7 +171,7 @@ class ReflectiveExample(TypedDict):
 
 ### ScoreWithFeedback
 
-Feedback function return type (`/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:57`):
+Feedback function return type (`src/gepa/adapters/dspy_adapter/dspy_adapter.py:57`):
 
 ```python
 class ScoreWithFeedback(Prediction):
@@ -195,7 +195,7 @@ def evaluate(
 ) -> EvaluationBatch[TraceData, Prediction]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:257`
+**Implementation**: `src/gepa/adapters/dspy_adapter/dspy_adapter.py:257`
 
 #### Behavior
 
@@ -218,7 +218,7 @@ def make_reflective_dataset(
 ) -> dict[str, list[ReflectiveExample]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:341`
+**Implementation**: `src/gepa/adapters/dspy_adapter/dspy_adapter.py:341`
 
 #### Behavior
 
@@ -242,7 +242,7 @@ def propose_new_texts(
 ) -> dict[str, str]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:117`
+**Implementation**: `src/gepa/adapters/dspy_adapter/dspy_adapter.py:117`
 
 #### Behavior
 
@@ -259,7 +259,7 @@ Constructs a DSPy program from candidate instructions.
 def build_program(self, candidate: dict[str, str]) -> dspy.Module
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/dspy_adapter/dspy_adapter.py:177`
+**Implementation**: `src/gepa/adapters/dspy_adapter/dspy_adapter.py:177`
 
 #### Behavior
 

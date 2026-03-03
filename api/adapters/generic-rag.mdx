@@ -80,7 +80,7 @@ print('Optimized prompts:', result.best_candidate)
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:106`:
+Defined in `src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:106`:
 
 ```python
 class GenericRAGAdapter(GEPAAdapter[RAGDataInst, RAGTrajectory, RAGOutput]):
@@ -139,7 +139,7 @@ class GenericRAGAdapter(GEPAAdapter[RAGDataInst, RAGTrajectory, RAGOutput]):
 
 ### RAGDataInst
 
-Input data structure (`/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:12`):
+Input data structure (`src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:12`):
 
 ```python
 class RAGDataInst(TypedDict):
@@ -151,7 +151,7 @@ class RAGDataInst(TypedDict):
 
 ### RAGTrajectory
 
-Execution trace (`/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:44`):
+Execution trace (`src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:44`):
 
 ```python
 class RAGTrajectory(TypedDict):
@@ -165,7 +165,7 @@ class RAGTrajectory(TypedDict):
 
 ### RAGOutput
 
-Final output (`/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:74`):
+Final output (`src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:74`):
 
 ```python
 class RAGOutput(TypedDict):
@@ -334,7 +334,7 @@ def evaluate(
 ) -> EvaluationBatch[RAGTrajectory, RAGOutput]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:205`
+**Implementation**: `src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:205`
 
 #### Behavior
 
@@ -357,7 +357,7 @@ def make_reflective_dataset(
 ) -> dict[str, list[dict[str, Any]]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:337`
+**Implementation**: `src/gepa/adapters/generic_rag_adapter/generic_rag_adapter.py:337`
 
 #### Returns
 

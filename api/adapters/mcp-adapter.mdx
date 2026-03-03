@@ -89,7 +89,7 @@ result = gepa.optimize(
 
 ## Class Signature
 
-Defined in `/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:94`:
+Defined in `src/gepa/adapters/mcp_adapter/mcp_adapter.py:94`:
 
 ```python
 class MCPAdapter(GEPAAdapter[MCPDataInst, MCPTrajectory, MCPOutput]):
@@ -195,7 +195,7 @@ class MCPAdapter(GEPAAdapter[MCPDataInst, MCPTrajectory, MCPOutput]):
 
 ### MCPDataInst
 
-Input data structure (`/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:34`):
+Input data structure (`src/gepa/adapters/mcp_adapter/mcp_adapter.py:34`):
 
 ```python
 class MCPDataInst(TypedDict):
@@ -207,7 +207,7 @@ class MCPDataInst(TypedDict):
 
 ### MCPTrajectory
 
-Execution trace (`/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:51`):
+Execution trace (`src/gepa/adapters/mcp_adapter/mcp_adapter.py:51`):
 
 ```python
 class MCPTrajectory(TypedDict):
@@ -226,7 +226,7 @@ class MCPTrajectory(TypedDict):
 
 ### MCPOutput
 
-Final output (`/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:72`):
+Final output (`src/gepa/adapters/mcp_adapter/mcp_adapter.py:72`):
 
 ```python
 class MCPOutput(TypedDict):
@@ -363,7 +363,7 @@ def evaluate(
 ) -> EvaluationBatch[MCPTrajectory, MCPOutput]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:187`
+**Implementation**: `src/gepa/adapters/mcp_adapter/mcp_adapter.py:187`
 
 #### Behavior
 
@@ -389,7 +389,7 @@ def make_reflective_dataset(
 ) -> dict[str, list[dict[str, Any]]]
 ```
 
-**Implementation**: `/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/mcp_adapter.py:602`
+**Implementation**: `src/gepa/adapters/mcp_adapter/mcp_adapter.py:602`
 
 #### Returns
 
@@ -709,4 +709,4 @@ seed_candidate = {
 - [MCP Documentation](https://modelcontextprotocol.io/)
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP Server Examples](https://github.com/modelcontextprotocol/servers)
-- [Full README](/home/daytona/workspace/source/src/gepa/adapters/mcp_adapter/README.md)
+- [MCP Adapter Source](https://github.com/gepa-ai/gepa/tree/main/src/gepa/adapters/mcp_adapter)
