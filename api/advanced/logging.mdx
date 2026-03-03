@@ -1,0 +1,370 @@
+---
+title: "Logging"
+description: "Track experiments and log optimization progress with GEPA's logging system"
+icon: "chart-line"
+---
+
+## Overview
+
+GEPA provides flexible logging capabilities for tracking optimization runs, including:
+
+- File-based logging with the `Logger` class
+- Experiment tracking with W&B and MLflow via `ExperimentTracker`
+- Detailed metrics logging utilities
+
+## File Logging
+
+### Logger Class
+
+The `Logger` class captures stdout and stderr to log files during optimization.
+
+```python
+from gepa.logging.logger import Logger
+
+with Logger("run_log.txt") as logger:
+    logger.log("Starting optimization...")
+    # Your optimization code here
+```
+
+<ParamField path="filename" type="str" required>
+  Path to the log file. A separate stderr log will be created automatically.
+</ParamField>
+
+<ParamField path="mode" type="str" default="a">
+  File open mode ('a' for append, 'w' for write)
+</ParamField>
+
+### Logger Methods
+
+#### log
+
+Logs a message to the file and optionally to stdout.
+
+```python
+logger.log("Iteration 1 complete", "Score:", 0.85)
+```
+
+The `log` method accepts the same arguments as Python's `print()` function.
+
+### Context Manager
+
+The `Logger` class works as a context manager, automatically redirecting stdout and stderr:
+
+```python
+with Logger("optimization.log") as logger:
+    print("This will be logged")  # Goes to both console and file
+    logger.log("Explicit log message")
+```
+
+When used as a context manager:
+- `stdout` is redirected to `run_log.txt`
+- `stderr` is redirected to `run_log_stderr.txt`
+- Both remain visible in the terminal via the `Tee` class
+
+### StdOutLogger
+
+For simple console-only logging:
+
+```python
+from gepa.logging.logger import StdOutLogger
+
+logger = StdOutLogger()
+logger.log("Message to stdout")
+```
+
+## Experiment Tracking
+
+### ExperimentTracker Class
+
+The `ExperimentTracker` provides unified experiment tracking supporting both W&B and MLflow.
+
+```python
+from gepa.logging.experiment_tracker import ExperimentTracker
+
+tracker = ExperimentTracker(
+    use_wandb=True,
+    wandb_api_key="your-api-key",
+    wandb_init_kwargs={"project": "my-project", "name": "run-1"},
+)
+
+with tracker:
+    tracker.log_metrics({"score": 0.95, "iteration": 10}, step=10)
+```
+
+### Constructor Parameters
+
+<ParamField path="use_wandb" type="bool" default="false">
+  Enable Weights & Biases tracking
+</ParamField>
+
+<ParamField path="wandb_api_key" type="str | None" default="None">
+  W&B API key (if not set, uses environment or prompts login)
+</ParamField>
+
+<ParamField path="wandb_init_kwargs" type="dict[str, Any] | None" default="None">
+  Additional arguments passed to `wandb.init()`
+</ParamField>
+
+<ParamField path="use_mlflow" type="bool" default="false">
+  Enable MLflow tracking
+</ParamField>
+
+<ParamField path="mlflow_tracking_uri" type="str | None" default="None">
+  MLflow tracking server URI
+</ParamField>
+
+<ParamField path="mlflow_experiment_name" type="str | None" default="None">
+  MLflow experiment name
+</ParamField>
+
+### Methods
+
+#### initialize
+
+Initializes the logging backends.
+
+```python
+tracker.initialize()
+```
+
+Automatically called when using as a context manager.
+
+#### start_run
+
+Starts a new tracking run.
+
+```python
+tracker.start_run()
+```
+
+#### log_metrics
+
+Logs metrics to the active backends.
+
+```python
+tracker.log_metrics(
+    {"train_score": 0.85, "val_score": 0.82},
+    step=5
+)
+```
+
+<ParamField path="metrics" type="dict[str, Any]" required>
+  Dictionary of metric names and values
+</ParamField>
+
+<ParamField path="step" type="int | None" default="None">
+  Optional step number for the metrics
+</ParamField>
+
+<Note>
+  For MLflow, only numeric values (int/float) are logged. Non-numeric values are filtered out automatically.
+</Note>
+
+#### end_run
+
+Ends the current tracking run.
+
+```python
+tracker.end_run()
+```
+
+Automatically called when exiting context manager.
+
+#### is_active
+
+Checks if any backend has an active run.
+
+```python
+if tracker.is_active():
+    tracker.log_metrics({"status": "running"})
+```
+
+### Using with optimize()
+
+GEPA's `optimize()` function has built-in experiment tracking support:
+
+```python
+from gepa import optimize
+
+result = optimize(
+    seed_candidate={"instructions": "..."},
+    trainset=train_data,
+    valset=val_data,
+    # W&B tracking
+    use_wandb=True,
+    wandb_api_key="your-key",
+    wandb_init_kwargs={
+        "project": "gepa-optimization",
+        "name": "experiment-1",
+        "tags": ["math", "prompt-opt"],
+    },
+    # MLflow tracking
+    use_mlflow=True,
+    mlflow_tracking_uri="http://localhost:5000",
+    mlflow_experiment_name="prompt-optimization",
+)
+```
+
+### create_experiment_tracker
+
+Factory function for creating experiment trackers:
+
+```python
+from gepa.logging.experiment_tracker import create_experiment_tracker
+
+tracker = create_experiment_tracker(
+    use_wandb=True,
+    wandb_init_kwargs={"project": "my-project"},
+    use_mlflow=True,
+    mlflow_tracking_uri="sqlite:///mlflow.db",
+)
+```
+
+## Detailed Metrics Logging
+
+### log_detailed_metrics_after_discovering_new_program
+
+Utility function for logging comprehensive metrics when a new candidate is discovered.
+
+```python
+from gepa.logging.utils import log_detailed_metrics_after_discovering_new_program
+
+log_detailed_metrics_after_discovering_new_program(
+    logger=logger,
+    gepa_state=state,
+    new_program_idx=5,
+    valset_evaluation=val_eval,
+    objective_scores=scores,
+    experiment_tracker=tracker,
+    linear_pareto_front_program_idx=3,
+    valset_size=100,
+    val_evaluation_policy=eval_policy,
+    log_individual_valset_scores_and_programs=True,
+)
+```
+
+This function logs:
+- Validation set scores and coverage
+- Pareto front information
+- Best program metrics
+- Individual validation scores (if enabled)
+- Multi-objective scores (if available)
+
+<ParamField path="logger" type="LoggerProtocol" required>
+  Logger instance for output
+</ParamField>
+
+<ParamField path="gepa_state" type="GEPAState" required>
+  Current optimization state
+</ParamField>
+
+<ParamField path="new_program_idx" type="int" required>
+  Index of the newly discovered program
+</ParamField>
+
+<ParamField path="valset_evaluation" type="ValsetEvaluation" required>
+  Validation set evaluation results
+</ParamField>
+
+<ParamField path="objective_scores" type="dict" required>
+  Objective scores for the program
+</ParamField>
+
+<ParamField path="experiment_tracker" type="ExperimentTracker" required>
+  Experiment tracker for metrics logging
+</ParamField>
+
+<ParamField path="linear_pareto_front_program_idx" type="int" required>
+  Index of the linear Pareto front program
+</ParamField>
+
+<ParamField path="valset_size" type="int" required>
+  Total validation set size
+</ParamField>
+
+<ParamField path="val_evaluation_policy" type="EvaluationPolicy" required>
+  Validation evaluation policy
+</ParamField>
+
+<ParamField path="log_individual_valset_scores_and_programs" type="bool" default="false">
+  Whether to log individual scores per validation example
+</ParamField>
+
+### Logged Metrics
+
+The function logs the following metrics to the experiment tracker:
+
+- `iteration`: Current iteration number
+- `new_program_idx`: Index of new program
+- `valset_pareto_front_agg`: Pareto front aggregate score
+- `valset_pareto_front_programs`: Programs on Pareto front
+- `best_valset_agg_score`: Best aggregate validation score
+- `linear_pareto_front_program_idx`: Linear Pareto front index
+- `best_program_as_per_agg_score_valset`: Best program index
+- `best_score_on_valset`: Best validation score
+- `val_evaluated_count_new_program`: Validation examples evaluated
+- `val_total_count`: Total validation set size
+- `val_program_average`: Average validation score
+- `total_metric_calls`: Total metric evaluations
+- `objective_scores_new_program`: Multi-objective scores (if available)
+- `objective_pareto_front_scores`: Objective Pareto front (if available)
+
+## Example: Complete Logging Setup
+
+```python
+from gepa import optimize
+from gepa.logging.logger import Logger
+
+with Logger("optimization_run.log") as logger:
+    logger.log("Starting GEPA optimization")
+    
+    result = optimize(
+        seed_candidate={"instructions": "Solve the problem step by step."},
+        trainset=train_data,
+        valset=val_data,
+        logger=logger,
+        run_dir="./runs/experiment-1",
+        # W&B tracking
+        use_wandb=True,
+        wandb_init_kwargs={
+            "project": "gepa-math",
+            "name": "gsm8k-optimization",
+            "config": {
+                "dataset": "gsm8k",
+                "train_size": 100,
+                "val_size": 50,
+            },
+        },
+        # MLflow tracking
+        use_mlflow=True,
+        mlflow_experiment_name="math-optimization",
+    )
+    
+    logger.log(f"Best score: {result.best_score}")
+    logger.log(f"Total iterations: {result.total_iterations}")
+```
+
+## Multi-Backend Tracking
+
+You can use both W&B and MLflow simultaneously:
+
+```python
+tracker = ExperimentTracker(
+    use_wandb=True,
+    wandb_init_kwargs={"project": "my-project"},
+    use_mlflow=True,
+    mlflow_tracking_uri="http://localhost:5000",
+    mlflow_experiment_name="my-experiment",
+)
+
+with tracker:
+    # Metrics will be logged to both W&B and MLflow
+    tracker.log_metrics({"score": 0.95}, step=10)
+```
+
+## Source Reference
+
+The logging system is implemented in:
+- [`src/gepa/logging/logger.py`](https://github.com/gepa-ai/gepa/blob/main/src/gepa/logging/logger.py)
+- [`src/gepa/logging/experiment_tracker.py`](https://github.com/gepa-ai/gepa/blob/main/src/gepa/logging/experiment_tracker.py)
+- [`src/gepa/logging/utils.py`](https://github.com/gepa-ai/gepa/blob/main/src/gepa/logging/utils.py)

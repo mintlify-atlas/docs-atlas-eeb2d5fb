@@ -1,0 +1,592 @@
+---
+title: "Callbacks"
+description: "Hook into GEPA optimization events with the callback system"
+icon: "bell"
+---
+
+## Overview
+
+GEPA provides a comprehensive callback system for observing and instrumenting optimization runs. Callbacks are synchronous, observational (cannot modify state), and receive full `GEPAState` access for maximum flexibility.
+
+All callbacks implement the `GEPACallback` protocol and receive typed event objects containing relevant parameters.
+
+## GEPACallback Protocol
+
+The `GEPACallback` protocol defines optional callback methods for different optimization events. Implement only the methods you need.
+
+```python
+from gepa.core.callbacks import GEPACallback
+
+class MyCallback:
+    def on_optimization_start(self, event: OptimizationStartEvent) -> None:
+        print(f"Starting optimization with {event['trainset_size']} training examples")
+
+    def on_iteration_end(self, event: IterationEndEvent) -> None:
+        status = 'accepted' if event['proposal_accepted'] else 'rejected'
+        print(f"Iteration {event['iteration']}: {status}")
+```
+
+### Using Callbacks
+
+Pass callbacks to the `optimize()` function:
+
+```python
+from gepa import optimize
+
+result = optimize(
+    seed_candidate={"instructions": "..."},
+    trainset=data,
+    callbacks=[MyCallback()],
+    # ... other parameters
+)
+```
+
+## Callback Events
+
+Each callback method receives a single event TypedDict containing all relevant parameters. This design allows easy extension without breaking changes.
+
+### Optimization Lifecycle
+
+#### on_optimization_start
+
+Called when optimization begins.
+
+<ParamField path="event" type="OptimizationStartEvent">
+  <Expandable title="properties">
+    <ParamField path="seed_candidate" type="dict[str, str]">
+      The initial candidate program
+    </ParamField>
+    <ParamField path="trainset_size" type="int">
+      Number of training examples
+    </ParamField>
+    <ParamField path="valset_size" type="int">
+      Number of validation examples
+    </ParamField>
+    <ParamField path="config" type="dict[str, Any]">
+      Optimization configuration
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_optimization_end
+
+Called when optimization completes.
+
+<ParamField path="event" type="OptimizationEndEvent">
+  <Expandable title="properties">
+    <ParamField path="best_candidate_idx" type="int">
+      Index of the best candidate
+    </ParamField>
+    <ParamField path="total_iterations" type="int">
+      Total number of iterations completed
+    </ParamField>
+    <ParamField path="total_metric_calls" type="int">
+      Total evaluation calls made
+    </ParamField>
+    <ParamField path="final_state" type="GEPAState">
+      Final optimization state
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Iteration Events
+
+#### on_iteration_start
+
+Called at the start of each iteration.
+
+<ParamField path="event" type="IterationStartEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="state" type="GEPAState">
+      Current optimization state
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_iteration_end
+
+Called at the end of each iteration.
+
+<ParamField path="event" type="IterationEndEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="state" type="GEPAState">
+      Current optimization state
+    </ParamField>
+    <ParamField path="proposal_accepted" type="bool">
+      Whether the proposed candidate was accepted
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Evaluation Events
+
+#### on_evaluation_start
+
+Called before evaluating a candidate.
+
+<ParamField path="event" type="EvaluationStartEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int | None">
+      Index of candidate being evaluated
+    </ParamField>
+    <ParamField path="batch_size" type="int">
+      Number of examples in the evaluation batch
+    </ParamField>
+    <ParamField path="capture_traces" type="bool">
+      Whether execution traces are being captured
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+    <ParamField path="inputs" type="list[Any]">
+      Evaluation inputs
+    </ParamField>
+    <ParamField path="is_seed_candidate" type="bool">
+      Whether this is the seed candidate
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_evaluation_end
+
+Called after evaluating a candidate.
+
+<ParamField path="event" type="EvaluationEndEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int | None">
+      Index of evaluated candidate
+    </ParamField>
+    <ParamField path="scores" type="list[float]">
+      Evaluation scores
+    </ParamField>
+    <ParamField path="has_trajectories" type="bool">
+      Whether trajectories were captured
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+    <ParamField path="outputs" type="list[Any]">
+      Evaluation outputs
+    </ParamField>
+    <ParamField path="trajectories" type="list[Any] | None">
+      Execution trajectories if captured
+    </ParamField>
+    <ParamField path="objective_scores" type="list[dict[str, float]] | None">
+      Multi-objective scores if available
+    </ParamField>
+    <ParamField path="is_seed_candidate" type="bool">
+      Whether this was the seed candidate
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_evaluation_skipped
+
+Called when an evaluation is skipped.
+
+<ParamField path="event" type="EvaluationSkippedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int">
+      Index of skipped candidate
+    </ParamField>
+    <ParamField path="reason" type="str">
+      Reason for skipping
+    </ParamField>
+    <ParamField path="scores" type="list[float] | None">
+      Cached scores if available
+    </ParamField>
+    <ParamField path="is_seed_candidate" type="bool">
+      Whether this is the seed candidate
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_valset_evaluated
+
+Called after evaluating on the validation set.
+
+<ParamField path="event" type="ValsetEvaluatedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int">
+      Index of evaluated candidate
+    </ParamField>
+    <ParamField path="candidate" type="dict[str, str]">
+      The candidate program
+    </ParamField>
+    <ParamField path="scores_by_val_id" type="dict[Any, float]">
+      Validation scores by example ID
+    </ParamField>
+    <ParamField path="average_score" type="float">
+      Average validation score
+    </ParamField>
+    <ParamField path="num_examples_evaluated" type="int">
+      Number of validation examples evaluated
+    </ParamField>
+    <ParamField path="total_valset_size" type="int">
+      Total validation set size
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+    <ParamField path="is_best_program" type="bool">
+      Whether this is the current best program
+    </ParamField>
+    <ParamField path="outputs_by_val_id" type="dict[Any, Any] | None">
+      Validation outputs by example ID
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Candidate Selection Events
+
+#### on_candidate_selected
+
+Called when a candidate is selected for mutation.
+
+<ParamField path="event" type="CandidateSelectedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int">
+      Index of selected candidate
+    </ParamField>
+    <ParamField path="candidate" type="dict[str, str]">
+      The selected candidate
+    </ParamField>
+    <ParamField path="score" type="float">
+      Candidate's score
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_minibatch_sampled
+
+Called when a training minibatch is sampled.
+
+<ParamField path="event" type="MinibatchSampledEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="minibatch_ids" type="list[Any]">
+      IDs of sampled examples
+    </ParamField>
+    <ParamField path="trainset_size" type="int">
+      Total training set size
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Proposal Events
+
+#### on_reflective_dataset_built
+
+Called after building the reflective dataset.
+
+<ParamField path="event" type="ReflectiveDatasetBuiltEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="candidate_idx" type="int">
+      Index of candidate
+    </ParamField>
+    <ParamField path="components" type="list[str]">
+      Component names in dataset
+    </ParamField>
+    <ParamField path="dataset" type="dict[str, list[dict[str, Any]]]">
+      Reflective dataset by component
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_proposal_start
+
+Called before proposing new instructions.
+
+<ParamField path="event" type="ProposalStartEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="parent_candidate" type="dict[str, str]">
+      The parent candidate being mutated
+    </ParamField>
+    <ParamField path="components" type="list[str]">
+      Components to propose
+    </ParamField>
+    <ParamField path="reflective_dataset" type="dict[str, list[dict[str, Any]]]">
+      Reflective dataset for proposal
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_proposal_end
+
+Called after proposing new instructions.
+
+<ParamField path="event" type="ProposalEndEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="new_instructions" type="dict[str, str]">
+      Newly proposed instructions
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Acceptance Events
+
+#### on_candidate_accepted
+
+Called when a new candidate is accepted.
+
+<ParamField path="event" type="CandidateAcceptedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="new_candidate_idx" type="int">
+      Index of accepted candidate
+    </ParamField>
+    <ParamField path="new_score" type="float">
+      Score of accepted candidate
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_candidate_rejected
+
+Called when a candidate is rejected.
+
+<ParamField path="event" type="CandidateRejectedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="old_score" type="float">
+      Previous best score
+    </ParamField>
+    <ParamField path="new_score" type="float">
+      Rejected candidate's score
+    </ParamField>
+    <ParamField path="reason" type="str">
+      Rejection reason
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Merge Events
+
+#### on_merge_attempted
+
+Called when a merge is attempted.
+
+<ParamField path="event" type="MergeAttemptedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Indices of programs to merge
+    </ParamField>
+    <ParamField path="merged_candidate" type="dict[str, str]">
+      The merged candidate
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_merge_accepted
+
+Called when a merge is accepted.
+
+<ParamField path="event" type="MergeAcceptedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="new_candidate_idx" type="int">
+      Index of merged candidate
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_merge_rejected
+
+Called when a merge is rejected.
+
+<ParamField path="event" type="MergeRejectedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="parent_ids" type="Sequence[ProgramIdx]">
+      Parent program indices
+    </ParamField>
+    <ParamField path="reason" type="str">
+      Rejection reason
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### State Events
+
+#### on_pareto_front_updated
+
+Called when the Pareto front is updated.
+
+<ParamField path="event" type="ParetoFrontUpdatedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="new_front" type="list[int]">
+      New Pareto front candidate indices
+    </ParamField>
+    <ParamField path="displaced_candidates" type="list[int]">
+      Candidates removed from front
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_state_saved
+
+Called after state is saved to disk.
+
+<ParamField path="event" type="StateSavedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="run_dir" type="str | None">
+      Directory where state was saved
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### on_budget_updated
+
+Called when the evaluation budget is updated.
+
+<ParamField path="event" type="BudgetUpdatedEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Current iteration number
+    </ParamField>
+    <ParamField path="metric_calls_used" type="int">
+      Total metric calls used
+    </ParamField>
+    <ParamField path="metric_calls_delta" type="int">
+      Metric calls used in this update
+    </ParamField>
+    <ParamField path="metric_calls_remaining" type="int | None">
+      Remaining metric calls (if budget set)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Error Events
+
+#### on_error
+
+Called when an error occurs during optimization.
+
+<ParamField path="event" type="ErrorEvent">
+  <Expandable title="properties">
+    <ParamField path="iteration" type="int">
+      Iteration where error occurred
+    </ParamField>
+    <ParamField path="exception" type="Exception">
+      The exception that occurred
+    </ParamField>
+    <ParamField path="will_continue" type="bool">
+      Whether optimization will continue
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## CompositeCallback
+
+The `CompositeCallback` class allows you to register multiple callbacks that all receive events.
+
+```python
+from gepa.core.callbacks import CompositeCallback
+
+composite = CompositeCallback([callback1, callback2, callback3])
+
+result = optimize(
+    seed_candidate={"instructions": "..."},
+    trainset=data,
+    callbacks=[composite],
+)
+```
+
+You can also add callbacks dynamically:
+
+```python
+composite = CompositeCallback()
+composite.add(my_callback)
+composite.add(another_callback)
+```
+
+## Example: Progress Tracking Callback
+
+```python
+from gepa.core.callbacks import (
+    OptimizationStartEvent,
+    IterationEndEvent,
+    OptimizationEndEvent,
+)
+
+class ProgressCallback:
+    def __init__(self):
+        self.best_score = float('-inf')
+        self.iterations = 0
+    
+    def on_optimization_start(self, event: OptimizationStartEvent) -> None:
+        print(f"Starting optimization with:")
+        print(f"  Training examples: {event['trainset_size']}")
+        print(f"  Validation examples: {event['valset_size']}")
+    
+    def on_iteration_end(self, event: IterationEndEvent) -> None:
+        self.iterations += 1
+        if event['proposal_accepted']:
+            print(f"✓ Iteration {event['iteration']}: New candidate accepted")
+        else:
+            print(f"✗ Iteration {event['iteration']}: Candidate rejected")
+    
+    def on_optimization_end(self, event: OptimizationEndEvent) -> None:
+        print(f"\nOptimization complete after {event['total_iterations']} iterations")
+        print(f"Best candidate: {event['best_candidate_idx']}")
+        print(f"Total evaluations: {event['total_metric_calls']}")
+```
+
+## Source Reference
+
+The callback system is implemented in [`src/gepa/core/callbacks.py`](https://github.com/gepa-ai/gepa/blob/main/src/gepa/core/callbacks.py).

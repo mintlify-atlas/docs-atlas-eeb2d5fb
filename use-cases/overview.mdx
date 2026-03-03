@@ -1,0 +1,140 @@
+---
+title: Use Cases Overview
+description: Explore real-world applications of GEPA across diverse domains
+---
+
+GEPA (Genetic-Pareto) optimizes any system with textual parameters against any evaluation metric. From prompt optimization to agent architecture discovery, GEPA has demonstrated significant improvements across production systems at companies like Databricks, Shopify, Dropbox, and OpenAI.
+
+## Why GEPA?
+
+**If you can measure it, you can optimize it**: prompts, code, agent architectures, scheduling policies, vector graphics, and more.
+
+Unlike RL or gradient-based methods that collapse execution traces into a single scalar reward, GEPA uses LLMs to *read* full execution traces — error messages, profiling data, reasoning logs — to diagnose *why* a candidate failed and propose targeted fixes.
+
+## Key Results at a Glance
+
+<CardGroup cols={2}>
+  <Card title="90x Cheaper" icon="money-bill-trend-up">
+    Open-source models + GEPA beat Claude Opus 4.1 at Databricks
+  </Card>
+  
+  <Card title="35x Faster than RL" icon="rocket">
+    100–500 evaluations vs. 5,000–25,000+ for GRPO
+  </Card>
+  
+  <Card title="32% → 89%" icon="chart-line">
+    ARC-AGI agent accuracy via architecture discovery
+  </Card>
+  
+  <Card title="40.2% Cost Savings" icon="cloud">
+    Cloud scheduling policy discovered by GEPA, beating expert heuristics
+  </Card>
+  
+  <Card title="55% → 82%" icon="code">
+    Coding agent resolve rate on Jinja via auto-learned skills
+  </Card>
+  
+  <Card title="50+ Production Uses" icon="building">
+    Across Shopify, Databricks, Dropbox, OpenAI, Pydantic, MLflow, Comet ML
+  </Card>
+</CardGroup>
+
+## Use Case Categories
+
+<CardGroup cols={2}>
+  <Card title="Prompt Optimization" icon="message" href="/use-cases/prompt-optimization">
+    Improve LLM accuracy through reflective prompt evolution. Achieve **46.6% → 56.6%** on AIME with GPT-4.1 Mini.
+  </Card>
+  
+  <Card title="Code Optimization" icon="code" href="/use-cases/code-optimization">
+    Generate and optimize code including CUDA kernels, scheduling policies, and system algorithms.
+  </Card>
+  
+  <Card title="Agent Architecture" icon="sitemap" href="/use-cases/agent-architecture">
+    Discover optimal agent designs through evolutionary search. Nearly triple accuracy on ARC-AGI.
+  </Card>
+  
+  <Card title="RAG Optimization" icon="database" href="/use-cases/rag-optimization">
+    Optimize retrieval pipelines, reranking strategies, and query generation for better context.
+  </Card>
+</CardGroup>
+
+## When GEPA Shines
+
+<AccordionGroup>
+  <Accordion title="Expensive Rollouts">
+    Scientific simulations, complex agents with tool calls, slow compilation. GEPA needs 100–500 evals vs 10K+ for RL.
+  </Accordion>
+  
+  <Accordion title="Scarce Data">
+    Works with as few as 3 examples. No large training sets required.
+  </Accordion>
+  
+  <Accordion title="API-Only Models">
+    No weights access needed. Optimize GPT-5, Claude, Gemini directly through their APIs.
+  </Accordion>
+  
+  <Accordion title="Interpretability">
+    Human-readable optimization traces show *why* each prompt changed.
+  </Accordion>
+  
+  <Accordion title="Complements RL">
+    Use GEPA for rapid initial optimization, then apply RL/fine-tuning for additional gains.
+  </Accordion>
+</AccordionGroup>
+
+## Real-World Impact
+
+> *"Both DSPy and (especially) **GEPA are currently severely under hyped** in the AI context engineering world"* 
+> 
+> — **Tobi Lutke**, CEO, Shopify
+
+### Production Deployments
+
+GEPA is used in production at:
+
+- **Databricks**: 90x cost reduction with enterprise agents
+- **Shopify**: Optimizing AI context engineering
+- **Dropbox**: Production AI systems
+- **OpenAI**: Featured in official cookbook for self-evolving agents
+- **Pydantic**: Contact extraction improved from 86% → 97%
+- **MLflow**: Integrated as `mlflow.genai.optimize_prompts()`
+- **Comet ML**: Core algorithm in Opik Agent Optimizer
+
+### Research Impact
+
+- **35x faster than RL**: 100–500 evaluations vs. 5,000–25,000+ for GRPO ([paper](https://arxiv.org/abs/2507.19457))
+- **State-of-the-art results**: MATH benchmark 67% → 93% with DSPy Full Program optimization
+- **Sample efficiency**: Works with minimal data where RL requires thousands of examples
+
+## Getting Started
+
+Ready to optimize your AI system? Choose your use case:
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="play" href="/guides/quickstart">
+    Get up and running with GEPA in minutes
+  </Card>
+  
+  <Card title="Adapters Guide" icon="plug" href="/guides/adapters">
+    Learn how to integrate GEPA with your system
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api/core/optimize">
+    Complete API documentation
+  </Card>
+  
+  <Card title="Community" icon="users" href="https://discord.gg/WXFSeVGdbW">
+    Join our Discord community
+  </Card>
+</CardGroup>
+
+## Optimization Modes
+
+GEPA supports three optimization paradigms:
+
+1. **Single-Task Search**: Solve one hard problem (e.g., circle packing, blackbox optimization)
+2. **Multi-Task Search**: Solve a batch of related problems with cross-transfer (e.g., CUDA kernels)
+3. **Generalization**: Build a skill that transfers to unseen problems (e.g., prompt optimization, agent architecture)
+
+The same API works across all modes — learn more in each use case section.

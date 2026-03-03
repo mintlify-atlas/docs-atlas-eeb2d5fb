@@ -1,0 +1,208 @@
+---
+title: Installation
+description: Install GEPA and get started in seconds
+---
+
+## Requirements
+
+GEPA requires Python 3.10 or later (up to Python 3.14).
+
+<Note>
+  GEPA uses LiteLLM under the hood for LLM calls, which supports 100+ LLM providers including OpenAI, Anthropic, Google, Azure, AWS, and more.
+</Note>
+
+## Install via pip
+
+Install GEPA from PyPI:
+
+```bash
+pip install gepa
+```
+
+This installs the core package with minimal dependencies.
+
+## Install with Full Dependencies
+
+For complete functionality including experiment tracking with W&B and MLflow:
+
+```bash
+pip install gepa[full]
+```
+
+The `full` extra includes:
+- `litellm` — LLM API calls to 100+ providers
+- `datasets` — Dataset loading utilities
+- `mlflow` — Experiment tracking
+- `wandb` — Weights & Biases integration
+- `tqdm` — Progress bars
+
+## Install from Source
+
+To install the latest development version from GitHub:
+
+```bash
+pip install git+https://github.com/gepa-ai/gepa.git
+```
+
+## Development Installation
+
+If you want to contribute to GEPA or modify the source code:
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/gepa-ai/gepa.git
+    cd gepa
+    ```
+  </Step>
+  
+  <Step title="Install uv (recommended)">
+    GEPA uses [uv](https://docs.astral.sh/uv/) for dependency management:
+    
+    ```bash
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
+  </Step>
+  
+  <Step title="Install dependencies">
+    ```bash
+    uv sync --extra dev
+    ```
+    
+    This installs all development dependencies including:
+    - `pytest` — Testing framework
+    - `ruff` — Linter and formatter
+    - `pyright` — Type checker
+    - `pre-commit` — Git hooks
+  </Step>
+  
+  <Step title="Run tests">
+    ```bash
+    uv run pytest
+    ```
+  </Step>
+</Steps>
+
+## Optional Extras
+
+GEPA provides several optional dependency groups:
+
+### Test Dependencies
+
+For running the test suite:
+
+```bash
+pip install gepa[test]
+```
+
+### Build Dependencies
+
+For building and publishing packages:
+
+```bash
+pip install gepa[build]
+```
+
+### Development Dependencies
+
+Includes everything needed for development:
+
+```bash
+pip install gepa[dev]
+```
+
+### gskill Dependencies
+
+For the gskill coding agent optimization features:
+
+```bash
+pip install gepa[gskill]
+```
+
+## Environment Variables
+
+<Warning>
+  GEPA uses LiteLLM to call LLMs. You'll need to set up API keys for your chosen provider.
+</Warning>
+
+Set your LLM provider API keys as environment variables:
+
+<CodeGroup>
+
+```bash OpenAI
+export OPENAI_API_KEY="your-api-key"
+```
+
+```bash Anthropic
+export ANTHROPIC_API_KEY="your-api-key"
+```
+
+```bash Google
+export GEMINI_API_KEY="your-api-key"
+```
+
+```bash Azure
+export AZURE_API_KEY="your-api-key"
+export AZURE_API_BASE="your-endpoint"
+export AZURE_API_VERSION="your-version"
+```
+
+</CodeGroup>
+
+For a complete list of supported providers and their environment variables, see the [LiteLLM documentation](https://docs.litellm.ai/docs/providers).
+
+## Verify Installation
+
+Verify that GEPA is installed correctly:
+
+```python
+import gepa
+
+print(gepa.__version__)
+```
+
+You should see the version number printed without any errors.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="play" href="/quickstart">
+    Run your first optimization
+  </Card>
+  
+  <Card title="Examples" icon="code" href="https://github.com/gepa-ai/gepa/tree/main/examples">
+    Explore example notebooks
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+### ImportError: No module named 'litellm'
+
+If you see this error, install the full dependencies:
+
+```bash
+pip install gepa[full]
+```
+
+### Python Version Compatibility
+
+GEPA requires Python 3.10 or later but less than 3.15. Check your Python version:
+
+```bash
+python --version
+```
+
+If you have an incompatible version, consider using [pyenv](https://github.com/pyenv/pyenv) or [conda](https://docs.conda.io/) to manage multiple Python versions.
+
+### Windows Installation
+
+On Windows, you may need to install Visual C++ build tools for some dependencies. Download from [Microsoft's website](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
+
+## Getting Help
+
+If you encounter issues:
+
+- Check the [GitHub Issues](https://github.com/gepa-ai/gepa/issues)
+- Join the [Discord community](https://discord.gg/WXFSeVGdbW)
+- Join the [Slack workspace](https://join.slack.com/t/gepa-ai/shared_invite/zt-3o352xhyf-QZDfwmMpiQjsvoSYo7M1_w)

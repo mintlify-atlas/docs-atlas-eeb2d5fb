@@ -1,0 +1,174 @@
+---
+title: Introduction to GEPA
+description: AI-powered framework for optimizing text parameters using LLM-based reflection and Pareto-efficient evolutionary search
+---
+
+<img src="https://raw.githubusercontent.com/gepa-ai/gepa/refs/heads/main/assets/gepa_logo_with_text.svg" alt="GEPA Logo" width="450" />
+
+## What is GEPA?
+
+**GEPA** (Genetic-Pareto) is a Python framework for optimizing any system with textual parameters against any evaluation metric. Unlike RL or gradient-based methods that collapse execution traces into a single scalar reward, GEPA uses LLMs to *read* full execution traces — error messages, profiling data, reasoning logs — to diagnose *why* a candidate failed and propose targeted fixes.
+
+Through iterative reflection, mutation, and Pareto-aware selection, GEPA evolves high-performing variants with minimal evaluations.
+
+**If you can measure it, you can optimize it**: prompts, code, agent architectures, scheduling policies, vector graphics, and more.
+
+## Key Results
+
+<CardGroup cols={2}>
+  <Card title="90x cheaper" icon="dollar-sign">
+    Open-source models + GEPA beat Claude Opus 4.1 at [Databricks](https://www.databricks.com/blog/building-state-art-enterprise-agents-90x-cheaper-automated-prompt-optimization)
+  </Card>
+  
+  <Card title="35x faster than RL" icon="rocket">
+    100–500 evaluations vs. 5,000–25,000+ for GRPO ([paper](https://arxiv.org/abs/2507.19457))
+  </Card>
+  
+  <Card title="32% → 89%" icon="chart-line">
+    ARC-AGI agent accuracy via architecture discovery
+  </Card>
+  
+  <Card title="40.2% cost savings" icon="cloud">
+    Cloud scheduling policy discovered by GEPA, beating expert heuristics
+  </Card>
+  
+  <Card title="55% → 82%" icon="code">
+    Coding agent resolve rate on Jinja via auto-learned skills
+  </Card>
+  
+  <Card title="50+ production uses" icon="building">
+    Across Shopify, Databricks, Dropbox, OpenAI, Pydantic, MLflow, and more
+  </Card>
+</CardGroup>
+
+<Note>
+"Both DSPy and (especially) **GEPA are currently severely under hyped** in the AI context engineering world" — **Tobi Lutke**, CEO, Shopify
+</Note>
+
+## How It Works
+
+Traditional optimizers know *that* a candidate failed but not *why*. GEPA takes a different approach:
+
+<Steps>
+  <Step title="Select">
+    Choose a candidate from the Pareto frontier (candidates excelling on different task subsets)
+  </Step>
+  
+  <Step title="Execute">
+    Run on a minibatch, capturing full execution traces
+  </Step>
+  
+  <Step title="Reflect">
+    An LLM reads the traces (error messages, profiler output, reasoning logs) and diagnoses failures
+  </Step>
+  
+  <Step title="Mutate">
+    Generate an improved candidate informed by accumulated lessons from all ancestors
+  </Step>
+  
+  <Step title="Accept">
+    Add to the pool if improved, update the Pareto front
+  </Step>
+</Steps>
+
+GEPA also supports **system-aware merge** — combining strengths of two Pareto-optimal candidates excelling on different tasks. The key concept is **Actionable Side Information (ASI)**: diagnostic feedback returned by evaluators that serves as the text-optimization analogue of a gradient.
+
+## When GEPA Shines
+
+<CardGroup cols={2}>
+  <Card title="Expensive rollouts" icon="hourglass">
+    Scientific simulations, complex agents with tool calls, slow compilation. GEPA needs 100–500 evals vs 10K+ for RL.
+  </Card>
+  
+  <Card title="Scarce data" icon="database">
+    Works with as few as 3 examples. No large training sets required.
+  </Card>
+  
+  <Card title="API-only models" icon="key">
+    No weights access needed. Optimize GPT-5, Claude, Gemini directly through their APIs.
+  </Card>
+  
+  <Card title="Interpretability" icon="eye">
+    Human-readable optimization traces show *why* each prompt changed.
+  </Card>
+  
+  <Card title="Complements RL" icon="link">
+    Use GEPA for rapid initial optimization, then apply RL/fine-tuning for additional gains.
+  </Card>
+</CardGroup>
+
+## Get Started
+
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install GEPA via pip and get set up in seconds
+  </Card>
+  
+  <Card title="Quick Start" icon="play" href="/quickstart">
+    Run your first optimization in minutes
+  </Card>
+  
+  <Card title="GitHub" icon="github" href="https://github.com/gepa-ai/gepa">
+    View source code and contribute
+  </Card>
+  
+  <Card title="Paper" icon="file-text" href="https://arxiv.org/abs/2507.19457">
+    Read the research paper
+  </Card>
+  
+  <Card title="Discord" icon="discord" href="https://discord.gg/WXFSeVGdbW">
+    Join the community
+  </Card>
+  
+  <Card title="Blog" icon="newspaper" href="https://gepa-ai.github.io/gepa/blog/">
+    Read tutorials and case studies
+  </Card>
+</CardGroup>
+
+## Key Features
+
+### Three Optimization Modes
+
+GEPA supports three distinct optimization paradigms:
+
+1. **Single-Task Search** — Solve one hard problem. The candidate *is* the solution.
+2. **Multi-Task Search** — Solve a batch of related problems with cross-task transfer.
+3. **Generalization** — Build a skill that transfers to unseen problems.
+
+### Built-in Adapters
+
+GEPA connects to your system via the `GEPAAdapter` interface:
+
+- **DefaultAdapter** — System prompt optimization for single-turn LLM tasks
+- **DSPy Full Program** — Evolves entire DSPy programs (signatures, modules, control flow). **67% → 93%** on MATH.
+- **Generic RAG** — Vector store-agnostic RAG optimization (ChromaDB, Weaviate, Qdrant, Pinecone)
+- **MCP Adapter** — Optimize [MCP](https://modelcontextprotocol.io/) tool descriptions and system prompts
+- **TerminalBench** — Optimize the [Terminus](https://www.tbench.ai/terminus) terminal-use agent
+- **AnyMaths** — Mathematical problem-solving and reasoning tasks
+
+### Framework Integrations
+
+GEPA is integrated into several major frameworks:
+
+- **[DSPy](https://dspy.ai/)** — `dspy.GEPA` for optimizing DSPy programs
+- **[MLflow](https://mlflow.org/docs/latest/genai/prompt-registry/optimize-prompts/)** — `mlflow.genai.optimize_prompts()` for automatic prompt improvement
+- **[Comet ML Opik](https://www.comet.com/docs/opik/agent_optimization/algorithms/gepa_optimizer)** — Core optimization algorithm in Opik Agent Optimizer
+- **[Pydantic](https://pydantic.dev/articles/prompt-optimization-with-gepa)** — Prompt optimization for Pydantic AI
+- **[OpenAI Cookbook](https://cookbook.openai.com/examples/partners/self_evolving_agents/autonomous_agent_retraining)** — Self-evolving agents with GEPA
+- **[HuggingFace Cookbook](https://huggingface.co/learn/cookbook/en/dspy_gepa)** — Prompt optimization guide
+
+## Citation
+
+If you use GEPA in your research, please cite:
+
+```bibtex
+@misc{agrawal2025gepareflectivepromptevolution,
+      title={GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning},
+      author={Lakshya A Agrawal and Shangyin Tan and Dilara Soylu and Noah Ziems and Rishi Khare and Krista Opsahl-Ong and Arnav Singhvi and Herumb Shandilya and Michael J Ryan and Meng Jiang and Christopher Potts and Koushik Sen and Alexandros G. Dimakis and Ion Stoica and Dan Klein and Matei Zaharia and Omar Khattab},
+      year={2025},
+      eprint={2507.19457},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2507.19457},
+}
+```

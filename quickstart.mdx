@@ -1,80 +1,517 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quick Start'
+description: 'Get started with GEPA in 5 minutes - optimize a math prompt and see 10+ percentage point improvements'
+icon: 'bolt'
 ---
 
-## Get started in three steps
+# Quick Start with GEPA
 
-Get your documentation site running locally and make your first customization.
+Optimize any text parameter — prompts, code, agent architectures — using LLM-based reflection and Pareto-efficient evolutionary search. This guide walks you through your first optimization in minutes.
 
-### Step 1: Set up your local environment
+## What You'll Build
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+In this quick start, you'll optimize a system prompt for math problems from the AIME benchmark. With just a few lines of code, you'll see performance jump from **46.6% → 56.6%** accuracy on GPT-4.1 Mini.
 
-### Step 2: Deploy your changes
+<Steps>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Step title="Install GEPA">
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+```bash
+pip install gepa
+```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+GEPA works with any LLM provider through LiteLLM (OpenAI, Anthropic, local models, etc.). You'll need an API key for the models you want to use.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+Set your API key as an environment variable: `export OPENAI_API_KEY=your_key_here`
 </Note>
+
+</Step>
+
+<Step title="Run Your First Optimization">
+
+Here's a complete working example that optimizes a math reasoning prompt:
+
+```python
+import gepa
+
+# Load the AIME math dataset (built-in example)
+trainset, valset, _ = gepa.examples.aime.init_dataset()
+
+# Start with a basic prompt
+seed_prompt = {
+    "system_prompt": "You are a helpful assistant. Answer the question. "
+                     "Put your final answer in the format '### <answer>'"
+}
+
+# Optimize the prompt
+result = gepa.optimize(
+    seed_candidate=seed_prompt,
+    trainset=trainset,
+    valset=valset,
+    task_lm="openai/gpt-4.1-mini",      # Model being optimized
+    max_metric_calls=150,                # Number of evaluations
+    reflection_lm="openai/gpt-5",       # Model that generates improvements
+)
+
+print("Optimized prompt:", result.best_candidate['system_prompt'])
+```
+
+**Expected Result:** GPT-4.1 Mini accuracy improves from 46.6% → 56.6% on AIME 2025 (a +10 percentage point gain).
+
+<CodeGroup>
+
+```python Complete Example
+import gepa
+
+# Load dataset
+trainset, valset, _ = gepa.examples.aime.init_dataset()
+
+# Define seed prompt
+seed_prompt = {
+    "system_prompt": "You are a helpful assistant. Answer the question. "
+                     "Put your final answer in the format '### <answer>'"
+}
+
+# Run optimization
+result = gepa.optimize(
+    seed_candidate=seed_prompt,
+    trainset=trainset,
+    valset=valset,
+    task_lm="openai/gpt-4.1-mini",
+    max_metric_calls=150,
+    reflection_lm="openai/gpt-5",
+)
+
+# Review results
+print("=" * 60)
+print("OPTIMIZATION COMPLETE")
+print("=" * 60)
+print(f"\nOriginal prompt:")
+print(f'  "{seed_prompt["system_prompt"]}"')
+print(f"\nOptimized prompt:")
+print(f'  "{result.best_candidate["system_prompt"]}"')
+print(f"\nValidation score: {result.val_aggregate_scores[result.best_idx]:.1%}")
+print(f"Improvement: +{(result.val_aggregate_scores[result.best_idx] - result.val_aggregate_scores[0]) * 100:.1f} points")
+```
+
+```python Custom Dataset
+import gepa
+
+# Use your own data
+trainset = [
+    {"input": "What is 2 + 2?", "answer": "4"},
+    {"input": "What is 10 × 5?", "answer": "50"},
+    # Add 10-50 examples for best results
+]
+
+valset = [
+    {"input": "What is 15 ÷ 3?", "answer": "5"},
+    # Add 5-10 validation examples
+]
+
+seed_prompt = {
+    "system_prompt": "You are a math tutor. Solve the problem."
+}
+
+result = gepa.optimize(
+    seed_candidate=seed_prompt,
+    trainset=trainset,
+    valset=valset,
+    task_lm="openai/gpt-4o-mini",
+    max_metric_calls=50,
+    reflection_lm="openai/gpt-4o",
+)
+
+print("Optimized prompt:", result.best_candidate['system_prompt'])
+```
+
+</CodeGroup>
+
+</Step>
+
+<Step title="Understand What Happened">
+
+GEPA just ran an evolutionary optimization loop:
+
+1. **Evaluate** — The seed prompt is tested on training examples
+2. **Reflect** — An LLM analyzes failures and diagnoses why they occurred
+3. **Mutate** — New candidate prompts are generated based on the reflection
+4. **Select** — Better candidates are kept using Pareto-efficient search
+5. **Repeat** — Process continues for 150 iterations (max_metric_calls)
+
+<Note>
+Unlike RL methods that need 5,000-25,000+ evaluations, GEPA achieves strong results with just 100-500 evaluations by using full execution traces instead of scalar rewards.
+</Note>
+
+The result object contains:
+
+```python
+# Best optimized prompt
+best_prompt = result.best_candidate['system_prompt']
+
+# All validation scores
+val_scores = result.val_aggregate_scores
+
+# Index of best candidate
+best_idx = result.best_idx
+
+# Total evaluations used
+total_calls = result.total_metric_calls
+
+print(f"Tried {len(val_scores)} candidates in {total_calls} evaluations")
+print(f"Best validation score: {val_scores[best_idx]:.3f}")
+```
+
+</Step>
+
+<Step title="Use Your Optimized Prompt">
+
+Deploy the optimized prompt in your application:
+
+```python
+import litellm
+
+def solve_math_problem(problem: str, optimized_prompt: dict) -> str:
+    """Use the optimized prompt to solve math problems"""
+    response = litellm.completion(
+        model="gpt-4.1-mini",
+        messages=[
+            {"role": "system", "content": optimized_prompt["system_prompt"]},
+            {"role": "user", "content": problem}
+        ]
+    )
+    return response.choices[0].message.content
+
+# Use it on new problems
+answer = solve_math_problem(
+    "If x² + 2x - 3 = 0, what are the possible values of x?",
+    result.best_candidate
+)
+print(answer)
+```
+
+<Warning>
+Always validate your optimized prompts on held-out test data before production deployment to ensure they generalize well.
+</Warning>
+
+</Step>
+
+</Steps>
+
+## What You Can Optimize
+
+GEPA isn't limited to prompts. You can optimize **any text parameter** against **any evaluation metric**:
+
+<CardGroup cols={2}>
+  <Card title="Prompts" icon="message-lines">
+    System prompts, instructions, few-shot examples
+  </Card>
+  
+  <Card title="Code" icon="code">
+    Functions, algorithms, configurations, policies
+  </Card>
+  
+  <Card title="Agent Architectures" icon="sitemap">
+    Entire agent systems, tool descriptions, workflows
+  </Card>
+  
+  <Card title="Configurations" icon="sliders">
+    JSON configs, YAML files, scheduling policies
+  </Card>
+</CardGroup>
+
+### Real-World Results
+
+| Use Case | Result | Source |
+|----------|---------|--------|
+| **Enterprise agents** | 90x cheaper than Claude Opus 4.1 | [Databricks](https://www.databricks.com/blog/building-state-art-enterprise-agents-90x-cheaper-automated-prompt-optimization) |
+| **ARC-AGI agent** | 32% → 89% accuracy | [Blog](https://gepa-ai.github.io/gepa/blog/introducing-optimize-anything/#5-agent-architecture-discovery) |
+| **Cloud scheduling** | 40.2% cost savings | [Blog](https://gepa-ai.github.io/gepa/blog/introducing-optimize-anything/#3-systems-research) |
+| **Coding agent** | 55% → 82% resolve rate | [Blog](https://gepa-ai.github.io/gepa/blog/automatically-learning-skills-for-coding-agents/) |
+| **Math reasoning** | 67% → 93% on MATH | DSPy Full Program Adapter |
+
+<Note>
+GEPA is in production at Shopify, Databricks, Dropbox, OpenAI, Pydantic, MLflow, Comet ML, and [50+ organizations](https://gepa-ai.github.io/gepa/guides/use-cases/).
+</Note>
+
+## Key Concepts
+
+Understanding these concepts will help you use GEPA effectively:
+
+### Pareto-Efficient Search
+
+GEPA maintains a **Pareto frontier** of candidates. A candidate stays on the frontier if it's the best at *any* subset of examples—even if its average score is lower. This prevents the loss of specialized solutions.
+
+```python
+# Example: Two candidates on the Pareto frontier
+Candidate A: [100%, 100%, 0%, 0%]    # Avg: 50%
+Candidate B: [60%, 60%, 60%, 60%]    # Avg: 60%
+
+# Both are kept! A excels on examples 1-2, B excels on examples 3-4
+```
+
+[Learn more about Pareto optimization →](/concepts/pareto-optimization)
+
+### Actionable Side Information (ASI)
+
+Traditional optimizers only see pass/fail scores. GEPA reads **full execution traces**:
+
+- Error messages and stack traces
+- Model reasoning steps
+- Profiling data and timings
+- Any diagnostic information you log
+
+This rich feedback is the text-optimization analogue of a gradient, enabling targeted improvements.
+
+```python
+import gepa.optimize_anything as oa
+
+def evaluate(candidate: str) -> float:
+    result = run_system(candidate)
+    oa.log(f"Output: {result.output}")     # Feeds into reflection
+    oa.log(f"Error: {result.error}")       # LLM analyzes this
+    oa.log(f"Timing: {result.time}ms")     # All diagnostic info
+    return result.score
+```
+
+[Learn more about ASI →](/concepts/actionable-side-information)
+
+### LLM-Based Reflection
+
+Instead of random mutations, GEPA uses an LLM to:
+
+1. **Read** execution traces from failed examples
+2. **Diagnose** root causes of failures
+3. **Propose** targeted improvements
+4. **Learn** from accumulated lessons across all ancestors
+
+This reflection process is why GEPA needs far fewer evaluations than gradient-free or RL methods.
+
+[Learn more about reflective evolution →](/concepts/reflective-evolution)
+
+## Configuration Tips
+
+### Choosing Models
+
+```python
+result = gepa.optimize(
+    seed_candidate=seed_prompt,
+    trainset=trainset,
+    valset=valset,
+    # Task model: The model you're optimizing FOR
+    # Use your production model or a cheaper alternative
+    task_lm="openai/gpt-4o-mini",
+    
+    # Reflection model: The model that generates improvements
+    # Use the smartest model you can afford
+    reflection_lm="openai/gpt-4o",  # or "openai/o1" for best results
+    
+    max_metric_calls=100,
+)
+```
+
+**Recommendations:**
+- **Task model**: Your production model or a cost-effective proxy
+- **Reflection model**: GPT-4o, Claude Opus, or o1 for best improvements
+- **Budget**: Start with 50-100 evaluations, increase to 150-300 for complex tasks
+
+### Data Requirements
+
+<AccordionGroup>
+  <Accordion title="Training set size">
+    **10-50 examples** is usually sufficient. GEPA works with as few as 3 examples but more data gives better results.
+    
+    - Simple tasks: 10-20 examples
+    - Complex tasks: 30-50 examples
+    - Ensure diversity: Cover edge cases and failure modes
+  </Accordion>
+  
+  <Accordion title="Validation set size">
+    **20-30% of your total data** should be held out for validation.
+    
+    - Minimum: 5-10 examples
+    - Recommended: 10-20 examples
+    - Must represent real-world usage patterns
+  </Accordion>
+  
+  <Accordion title="Data format">
+    Each example needs:
+    - **input**: The input to your system
+    - **answer** or **output**: Expected result
+    
+    Optional but recommended:
+    - **reasoning**: Expected reasoning steps (for complex tasks)
+    - **metadata**: Any task-specific context
+  </Accordion>
+</AccordionGroup>
+
+### Budget Planning
+
+Estimate your optimization cost:
+
+```python
+# Cost per optimization run
+cost_per_eval = task_model_cost  # e.g., $0.001 for gpt-4o-mini
+reflection_cost = reflection_model_cost  # e.g., $0.01 for gpt-4o
+
+# Total cost = (evaluations × task_cost) + (proposals × reflection_cost)
+# Proposals ≈ evaluations / 2 (GEPA proposes in batches)
+
+evaluations = 150
+estimated_cost = (evaluations * 0.001) + (evaluations / 2 * 0.01)
+# ≈ $0.15 + $0.75 = $0.90 per optimization run
+```
+
+<Warning>
+Monitor your API usage and costs during optimization. Set `max_metric_calls` based on your budget and API rate limits.
+</Warning>
+
+## Next Steps
+
+Now that you've run your first optimization, explore more advanced use cases:
+
+<CardGroup cols={2}>
+  <Card title="Use with DSPy" icon="puzzle-piece" href="/guides/dspy-integration">
+    Integrate GEPA with DSPy for powerful AI pipeline optimization
+  </Card>
+  
+  <Card title="Optimize Anything" icon="wand-magic-sparkles" href="/guides/optimize-anything">
+    Optimize code, configurations, and agent architectures
+  </Card>
+  
+  <Card title="RAG Optimization" icon="database" href="/use-cases/rag-optimization">
+    Optimize retrieval-augmented generation pipelines
+  </Card>
+  
+  <Card title="Custom Adapters" icon="plug" href="/guides/custom-adapters">
+    Build adapters for your specific use case
+  </Card>
+</CardGroup>
+
+## Using GEPA with DSPy (Recommended)
+
+The most powerful way to use GEPA for AI pipelines is within [DSPy](https://dspy.ai/), where it's available as `dspy.GEPA`:
+
+```python
+import dspy
+
+# Define your DSPy program
+class MyProgram(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.generate = dspy.ChainOfThought("question -> answer")
+    
+    def forward(self, question):
+        return self.generate(question=question)
+
+# Optimize with GEPA
+optimizer = dspy.GEPA(
+    metric=your_metric,
+    max_metric_calls=150,
+    reflection_lm="openai/gpt-5",
+)
+
+optimized_program = optimizer.compile(
+    student=MyProgram(),
+    trainset=trainset,
+    valset=valset
+)
+```
+
+<Note>
+See [DSPy GEPA tutorials](https://dspy.ai/tutorials/gepa_ai_program/) for executable notebooks with real-world examples.
+</Note>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="No improvement or low scores">
+    **Possible causes:**
+    - Insufficient budget: Increase `max_metric_calls` to 150-300
+    - Weak reflection model: Use GPT-4o or o1 instead of smaller models
+    - Poor seed prompt: Try a slightly better starting point
+    - Misaligned metric: Ensure your evaluation metric rewards desired behavior
+    
+    **Solutions:**
+    - Double your budget and try again
+    - Use the strongest reflection model you can afford
+    - Check that your metric correctly scores examples
+  </Accordion>
+  
+  <Accordion title="API rate limits or errors">
+    **Symptoms:**
+    - Rate limit errors from your LLM provider
+    - Slow optimization runs
+    
+    **Solutions:**
+    - Reduce `max_metric_calls` to fit your rate limits
+    - Use tier-appropriate limits (OpenAI Tier 3+ recommended)
+    - GEPA automatically retries with exponential backoff
+    - Consider using local models via Ollama for task_lm
+  </Accordion>
+  
+  <Accordion title="Poor generalization to validation">
+    **Symptoms:**
+    - Training scores improve but validation scores don't
+    - Overfitting to training examples
+    
+    **Solutions:**
+    - Add more validation examples (10-20 minimum)
+    - Increase diversity in training set
+    - GEPA's Pareto frontier naturally regularizes, but ensure your data represents real usage
+    - Check for data leakage between train and validation sets
+  </Accordion>
+  
+  <Accordion title="Optimization runs too long">
+    **Causes:**
+    - High `max_metric_calls` setting
+    - Slow task model or evaluation function
+    
+    **Solutions:**
+    - Start with `max_metric_calls=50` for initial experiments
+    - Use faster task models (e.g., gpt-4o-mini instead of gpt-4o)
+    - Reduce training set size to 20-30 examples
+    - Check evaluation function for bottlenecks
+  </Accordion>
+</AccordionGroup>
+
+## Learn More
+
+<CardGroup cols={2}>
+  <Card title="GEPA Paper" icon="file-lines" href="https://arxiv.org/abs/2507.19457">
+    Research paper with detailed methodology and results
+  </Card>
+  
+  <Card title="How It Works" icon="gears" href="/concepts/how-it-works">
+    Deep dive into GEPA's optimization algorithm
+  </Card>
+  
+  <Card title="Use Cases" icon="briefcase" href="/use-cases/overview">
+    Real-world applications across industries
+  </Card>
+  
+  <Card title="API Reference" icon="code" href="/api/optimize">
+    Complete API documentation and configuration options
+  </Card>
+</CardGroup>
+
+## Community & Support
+
+<CardGroup cols={2}>
+  <Card title="Discord" icon="discord" href="https://discord.gg/WXFSeVGdbW">
+    Join our Discord for real-time help and discussion
+  </Card>
+  
+  <Card title="GitHub" icon="github" href="https://github.com/gepa-ai/gepa">
+    Star the repo, report issues, contribute adapters
+  </Card>
+  
+  <Card title="Slack" icon="slack" href="https://join.slack.com/t/gepa-ai/shared_invite/zt-3o352xhyf-QZDfwmMpiQjsvoSYo7M1_w">
+    Connect with other GEPA users and contributors
+  </Card>
+  
+  <Card title="Blog" icon="newspaper" href="https://gepa-ai.github.io/gepa/blog/">
+    Latest updates, tutorials, and case studies
+  </Card>
+</CardGroup>
