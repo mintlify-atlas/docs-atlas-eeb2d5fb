@@ -1,0 +1,146 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "GEPA",
+  "projectDescription": "AI-powered framework for optimizing text parameters using LLM-based reflection and Pareto-efficient evolutionary search",
+  "theme": "aspen",
+  "primaryColor": "#8B5CF6",
+  "lightColor": "#A78BFA",
+  "darkColor": "#6D28D9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/how-it-works",
+              "concepts/reflective-evolution",
+              "concepts/pareto-optimization",
+              "concepts/actionable-side-information"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/optimize-anything",
+              "guides/dspy-integration",
+              "guides/adapters",
+              "guides/custom-adapters",
+              "guides/evaluation-metrics",
+              "guides/configuration"
+            ]
+          },
+          {
+            "group": "Use Cases",
+            "pages": [
+              "use-cases/overview",
+              "use-cases/prompt-optimization",
+              "use-cases/code-optimization",
+              "use-cases/agent-architecture",
+              "use-cases/rag-optimization"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/optimize",
+              "api/optimize-anything",
+              "api/result"
+            ]
+          },
+          {
+            "group": "Adapters",
+            "pages": [
+              "api/adapters/overview",
+              "api/adapters/default-adapter",
+              "api/adapters/dspy-adapter",
+              "api/adapters/dspy-full-program",
+              "api/adapters/generic-rag",
+              "api/adapters/mcp-adapter",
+              "api/adapters/terminal-bench",
+              "api/adapters/anymaths"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api/config/gepa-config",
+              "api/config/engine-config",
+              "api/config/stop-conditions"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "api/advanced/callbacks",
+              "api/advanced/logging",
+              "api/advanced/strategies"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "Tutorials",
+            "pages": [
+              "examples/math-optimization",
+              "examples/simple-prompt",
+              "examples/rag-pipeline",
+              "examples/agent-architecture"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "examples/integrations/mlflow",
+              "examples/integrations/wandb",
+              "examples/integrations/pydantic-ai",
+              "examples/integrations/opik"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "LLM-based reflective text evolution",
+    "Pareto-efficient multi-objective optimization",
+    "Actionable Side Information (ASI) for diagnostic feedback",
+    "Adapter system for framework integration",
+    "optimize_anything API for any text artifact",
+    "90x cheaper than RL-based approaches",
+    "Works with 100-500 evaluations vs 5K-25K+ for RL"
+  ],
+  "publicApiSurface": [
+    "gepa.optimize()",
+    "gepa.optimize_anything.optimize_anything()",
+    "gepa.GEPAAdapter",
+    "gepa.GEPAResult",
+    "gepa.GEPAConfig",
+    "gepa.EngineConfig",
+    "gepa.adapters.default_adapter.DefaultAdapter",
+    "gepa.adapters.dspy_adapter",
+    "gepa.adapters.dspy_full_program_adapter.FullProgramAdapter",
+    "gepa.adapters.generic_rag_adapter.GenericRAGAdapter",
+    "gepa.adapters.mcp_adapter.MCPAdapter",
+    "gepa.utils.MaxMetricCallsStopper",
+    "gepa.utils.NoImprovementStopper",
+    "gepa.utils.FileStopper"
+  ]
+}
